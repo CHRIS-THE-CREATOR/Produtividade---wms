@@ -46,4 +46,13 @@ Publique a pasta dist em Vercel, Netlify ou outro serviço compatível com Vite.
 - Layout adaptável para desktop e celular.
 - RLS para restringir perfis e atividades por usuário/perfil.
 
-A tela de atividades desta versão é de consulta; lançamento e edição de atividades serão implementados na próxima etapa.
+## Operação e relatórios
+- Iniciar uma atividade com registro automático de data/hora.
+- Finalizar uma atividade informando a quantidade movimentada.
+- Cancelar atividades em andamento.
+- Medir duração por atividade.
+- Relatório por operador (visão de equipe para administradores).
+- Filtro de período e exportação CSV.
+- Administração de perfis de operador e administrador.
+
+As atividades iniciadas ficam associadas ao usuário autenticado. Operadores consultam apenas seus próprios registros; administradores podem consultar toda a operação conforme as políticas RLS.
