@@ -1,120 +1,101 @@
 import { useEffect, useState } from 'react';
-import { Activity, AlertCircle, BarChart3, Boxes, CheckCircle2, Clock3, Eye, EyeOff, LayoutDashboard, LogOut, Menu, PackageCheck, RefreshCw, ShieldCheck, Users, X } from 'lucide-react';
+import { Activity, AlertCircle, BarChart3, Boxes, CheckCircle2, Clock3, Eye, EyeOff, LayoutDashboard, LogOut, Menu, PackageCheck, RefreshCw, ShieldCheck, Users, X, Plus, Play, Square, FileDown } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const fmt = new Intl.NumberFormat('pt-BR');
 const dateFmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+const dt = value => value ? new Date(value).toLocaleString('pt-BR') : '—';
+const minutes = (a,b) => a&&b ? Math.max(0,Math.round((new Date(b)-new Date(a))/60000)) : 0;
 
 function AuthScreen() {
-  const [mode, setMode] = useState('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [show, setShow] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState(null);
-
-  async function submit(e) {
-    e.preventDefault(); setNotice(null);
-    if (!isSupabaseConfigured) { setNotice({type:'error', text:'Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas variáveis de ambiente.'}); return; }
+  const [mode,setMode]=useState('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState(''),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState(null);
+  async function submit(e){
+    e.preventDefault();setNotice(null);
+    if(!isSupabaseConfigured){setNotice({type:'error',text:'Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas variáveis de ambiente.'});return}
     setBusy(true);
-    try {
-      if (mode === 'login') {
-        const {error} = await supabase.auth.signInWithPassword({email,password}); if (error) throw error;
-      } else if (mode === 'signup') {
-        const {error} = await supabase.auth.signUp({email,password,options:{data:{full_name:name}}}); if (error) throw error;
-        setNotice({type:'success',text:'Cadastro enviado. Confira seu e-mail para confirmar a conta, se a confirmação estiver habilitada.'});
-      } else {
-        const {error} = await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin}); if (error) throw error;
-        setNotice({type:'success',text:'Se o e-mail estiver cadastrado, você receberá o link de recuperação.'});
-      }
-    } catch(err) { setNotice({type:'error',text:err.message || 'Não foi possível concluir.'}); }
-    finally { setBusy(false); }
+    try{
+      if(mode==='login'){const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error}
+      else if(mode==='signup'){const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}});if(error)throw error;setNotice({type:'success',text:'Cadastro enviado. Confira seu e-mail para confirmar a conta.'})}
+      else{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(error)throw error;setNotice({type:'success',text:'Se o e-mail estiver cadastrado, você receberá o link de recuperação.'})}
+    }catch(err){setNotice({type:'error',text:err.message||'Não foi possível concluir.'})}finally{setBusy(false)}
   }
-  return <main className="auth-layout">
-    <section className="auth-brand"><div className="brand-mark"><Boxes size={25}/></div><div className="brand-copy"><span>OPERAÇÕES LOGÍSTICAS</span><h1>Produtividade<br/><em>WMS</em></h1><p>Visibilidade operacional. Decisões mais rápidas. Resultados melhores.</p></div><div className="brand-bottom"><i className="live-dot"/> Plataforma de gestão operacional</div></section>
-    <section className="auth-panel"><div className="auth-card"><div className="eyebrow">ÁREA RESTRITA</div><h2>{mode==='login'?'Acesse sua operação':mode==='signup'?'Criar acesso':'Recuperar senha'}</h2><p className="muted">{mode==='login'?'Entre com suas credenciais para continuar.':mode==='signup'?'Solicite seu acesso à plataforma.':'Informe seu e-mail para receber o link de redefinição.'}</p>
-      <form className="auth-form" onSubmit={submit}>
-        {mode==='signup' && <label>Nome completo<input value={name} onChange={e=>setName(e.target.value)} placeholder="Seu nome" required/></label>}
-        <label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@empresa.com" required autoComplete="email"/></label>
-        {mode!=='forgot' && <label>Senha<div className="password-wrap"><input type={show?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres" minLength={6} required/><button type="button" className="icon-button password-toggle" onClick={()=>setShow(!show)} aria-label="Mostrar senha">{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>}
-        {notice && <div className={'notice '+notice.type}><AlertCircle size={17}/>{notice.text}</div>}
-        <button className="primary-button" disabled={busy}>{busy?'Aguarde...':mode==='login'?'Entrar na plataforma':mode==='signup'?'Criar cadastro':'Enviar link de recuperação'}</button>
-      </form>
-      <div className="auth-links">{mode==='login'?<><button onClick={()=>{setMode('forgot');setNotice(null)}}>Esqueci minha senha</button><span>•</span><button onClick={()=>{setMode('signup');setNotice(null)}}>Solicitar cadastro</button></>:<button onClick={()=>{setMode('login');setNotice(null)}}>Voltar para o login</button>}</div>
-      <div className="secure-note"><ShieldCheck size={16}/> Acesso protegido pelo Supabase Auth</div>
-    </div></section>
-  </main>;
+  return <main className="auth-layout"><section className="auth-brand"><div className="brand-mark"><Boxes size={25}/></div><div className="brand-copy"><span>OPERAÇÕES LOGÍSTICAS</span><h1>Produtividade<br/><em>WMS</em></h1><p>Visibilidade operacional. Decisões mais rápidas. Resultados melhores.</p></div><div className="brand-bottom"><i className="live-dot"/> Plataforma de gestão operacional</div></section><section className="auth-panel"><div className="auth-card"><div className="eyebrow">ÁREA RESTRITA</div><h2>{mode==='login'?'Acesse sua operação':mode==='signup'?'Criar acesso':'Recuperar senha'}</h2><p className="muted">{mode==='login'?'Entre com suas credenciais para continuar.':mode==='signup'?'Solicite seu acesso à plataforma.':'Informe seu e-mail para receber o link de redefinição.'}</p><form className="auth-form" onSubmit={submit}>{mode==='signup'&&<label>Nome completo<input value={name} onChange={e=>setName(e.target.value)} placeholder="Seu nome" required/></label>}<label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@empresa.com" required autoComplete="email"/></label>{mode!=='forgot'&&<label>Senha<div className="password-wrap"><input type={show?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres" minLength={6} required/><button type="button" className="icon-button password-toggle" onClick={()=>setShow(!show)}>{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>}{notice&&<div className={'notice '+notice.type}><AlertCircle size={17}/>{notice.text}</div>}<button className="primary-button" disabled={busy}>{busy?'Aguarde...':mode==='login'?'Entrar na plataforma':mode==='signup'?'Criar cadastro':'Enviar link de recuperação'}</button></form><div className="auth-links">{mode==='login'?<><button onClick={()=>{setMode('forgot');setNotice(null)}}>Esqueci minha senha</button><span>•</span><button onClick={()=>{setMode('signup');setNotice(null)}}>Solicitar cadastro</button></>:<button onClick={()=>{setMode('login');setNotice(null)}}>Voltar para o login</button>}</div><div className="secure-note"><ShieldCheck size={16}/> Acesso protegido pelo Supabase Auth</div></div></section></main>;
 }
 
-function Stat({label,value,detail,icon:Icon,tone=''}) { return <article className="stat-card"><div className={'stat-icon '+tone}><Icon size={19}/></div><div className="stat-label">{label}</div><div className="stat-value">{value}</div><div className="stat-detail">{detail}</div></article>; }
+function Stat({label,value,detail,icon:Icon,tone=''}){return <article className="stat-card"><div className={'stat-icon '+tone}><Icon size={19}/></div><div className="stat-label">{label}</div><div className="stat-value">{value}</div><div className="stat-detail">{detail}</div></article>}
+function Status({value}){const label=value==='completed'?'Concluída':value==='in_progress'?'Em andamento':'Cancelada';return <span className={'status-pill '+value}>{label}</span>}
+function Empty(){return <div className="empty-state"><Boxes size={26}/><strong>Nenhuma atividade cadastrada</strong><span>Inicie uma atividade para gerar os primeiros indicadores.</span></div>}
 
-function Dashboard({session,profile}) {
-  const [section,setSection]=useState('overview');
-  const [activities,setActivities]=useState([]);
-  const [loading,setLoading]=useState(true);
-  const [refreshing,setRefreshing]=useState(false);
-  const [error,setError]=useState('');
-  const [mobile,setMobile]=useState(false);
-  const admin=profile?.role==='admin';
-  const display=profile?.full_name || session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Operador';
-  const nav=[{id:'overview',label:'Visão geral',icon:LayoutDashboard},{id:'activities',label:'Atividades',icon:Activity},...(admin?[{id:'team',label:'Equipe',icon:Users}]:[])];
-
-  async function load() {
-    if(!supabase)return;
-    setRefreshing(true);setError('');
-    const {data,error:err}=await supabase.from('activities').select('id,activity_type,quantity,started_at,ended_at,status,notes,profiles(full_name)').order('started_at',{ascending:false}).limit(100);
+function Dashboard({session,profile}){
+  const [section,setSection]=useState('overview'),[activities,setActivities]=useState([]),[team,setTeam]=useState([]),[loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false),[error,setError]=useState(''),[mobile,setMobile]=useState(false),[showForm,setShowForm]=useState(false),[saving,setSaving]=useState(false),[formError,setFormError]=useState(''),[form,setForm]=useState({activity_type:'Separação',quantity:'',notes:''}),[reportFrom,setReportFrom]=useState(''),[reportTo,setReportTo]=useState('');
+  const admin=profile?.role==='admin',display=profile?.full_name||session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'Operador';
+  const nav=[{id:'overview',label:'Visão geral',icon:LayoutDashboard},{id:'activities',label:'Atividades',icon:Activity},{id:'reports',label:'Relatórios',icon:BarChart3},...(admin?[{id:'team',label:'Equipe',icon:Users}]:[])];
+  async function load(){
+    if(!supabase)return;setRefreshing(true);setError('');
+    const {data,error:err}=await supabase.from('activities').select('id,user_id,activity_type,quantity,started_at,ended_at,status,notes,profiles(full_name)').order('started_at',{ascending:false}).limit(500);
     if(err)setError(err.message);else setActivities(data||[]);
+    if(admin){const {data:people,error:teamErr}=await supabase.from('profiles').select('id,full_name,role,created_at').order('full_name');if(!teamErr)setTeam(people||[])}
     setLoading(false);setRefreshing(false);
   }
-  useEffect(()=>{load()},[]);
-  const done=activities.filter(a=>a.status==='completed');
-  const units=done.reduce((s,a)=>s+Number(a.quantity||0),0);
-  const mins=done.map(a=>a.started_at&&a.ended_at?(new Date(a.ended_at)-new Date(a.started_at))/60000:0).filter(n=>n>0);
-  const avg=mins.length?Math.round(mins.reduce((a,b)=>a+b,0)/mins.length):0;
+  useEffect(()=>{load()},[admin]);
+  async function createActivity(e){
+    e.preventDefault();setFormError('');
+    if(!form.activity_type.trim()){setFormError('Informe o tipo de atividade.');return}
+    setSaving(true);
+    const {error:err}=await supabase.from('activities').insert({user_id:session.user.id,activity_type:form.activity_type.trim(),quantity:0,started_at:new Date().toISOString(),status:'in_progress',notes:form.notes.trim()||null});
+    if(err)setFormError(err.message);else{setShowForm(false);setForm({activity_type:'Separação',quantity:'',notes:''});await load()}
+    setSaving(false);
+  }
+  async function finishActivity(item){
+    const raw=window.prompt('Informe a quantidade movimentada nesta atividade:',String(item.quantity||0));
+    if(raw===null)return;const quantity=Number(raw.replace(',','.'));
+    if(!Number.isFinite(quantity)||quantity<0){window.alert('Informe uma quantidade válida, igual ou maior que zero.');return}
+    const {error:err}=await supabase.from('activities').update({quantity,ended_at:new Date().toISOString(),status:'completed'}).eq('id',item.id);
+    if(err)window.alert('Não foi possível finalizar: '+err.message);else await load();
+  }
+  async function cancelActivity(item){
+    if(!window.confirm('Cancelar esta atividade?'))return;
+    const {error:err}=await supabase.from('activities').update({ended_at:new Date().toISOString(),status:'cancelled'}).eq('id',item.id);
+    if(err)window.alert(err.message);else await load();
+  }
+  async function changeRole(person){
+    const role=person.role==='admin'?'operator':'admin';
+    if(!window.confirm('Alterar '+(person.full_name||'este usuário')+' para '+(role==='admin'?'Administrador':'Operador')+'?'))return;
+    const {error:err}=await supabase.from('profiles').update({role}).eq('id',person.id);
+    if(err)window.alert('Não foi possível alterar o perfil: '+err.message);else await load();
+  }
+  function exportCsv(rows,name){
+    const cols=['Atividade','Operador','Início','Fim','Duração (min)','Quantidade','Status'];
+    const values=rows.map(a=>[a.activity_type,a.profiles?.full_name||'',dt(a.started_at),dt(a.ended_at),minutes(a.started_at,a.ended_at),a.quantity||0,a.status]);
+    const csv=[cols,...values].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
+    const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;link.click();URL.revokeObjectURL(url);
+  }
+  const done=activities.filter(a=>a.status==='completed'),units=done.reduce((s,a)=>s+Number(a.quantity||0),0),times=done.map(a=>minutes(a.started_at,a.ended_at)).filter(n=>n>0),avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;
+  const reportRows=activities.filter(a=>(!reportFrom||a.started_at.slice(0,10)>=reportFrom)&&(!reportTo||a.started_at.slice(0,10)<=reportTo));
+  const active=activities.filter(a=>a.status==='in_progress');
+  const operatorStats=team.map(p=>{const rows=reportRows.filter(a=>a.user_id===p.id),closed=rows.filter(a=>a.status==='completed');return {...p,count:rows.length,units:closed.reduce((s,a)=>s+Number(a.quantity||0),0),duration:closed.reduce((s,a)=>s+minutes(a.started_at,a.ended_at),0)}}).sort((a,b)=>b.units-a.units);
   async function logout(){await supabase.auth.signOut()}
-  return <div className="app-shell">
-    <aside className={'sidebar '+(mobile?'mobile-open':'')}><div className="sidebar-brand"><div className="brand-mark small"><Boxes size={20}/></div><div><strong>PRODUTIVIDADE</strong><span>WMS CONTROL</span></div><button className="icon-button close-nav" onClick={()=>setMobile(false)}><X/></button></div><div className="workspace-label">WORKSPACE</div><nav>{nav.map(n=><button key={n.id} className={'nav-link '+(section===n.id?'active':'')} onClick={()=>{setSection(n.id);setMobile(false)}}><n.icon size={18}/>{n.label}</button>)}</nav><div className="sidebar-bottom"><div className="system-status"><i className="live-dot"/> Sistema conectado</div><div className="user-mini"><div className="avatar">{display.slice(0,1).toUpperCase()}</div><div className="user-mini-info"><strong>{display}</strong><span>{admin?'Administrador':'Operador'}</span></div><button className="icon-button" onClick={logout} title="Sair"><LogOut size={17}/></button></div></div></aside>
-    {mobile&&<button className="nav-backdrop" onClick={()=>setMobile(false)} aria-label="Fechar menu"/>}
-    <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="icon-button menu-toggle" onClick={()=>setMobile(true)}><Menu/></button><div><div className="breadcrumb">WMS <span>/</span> {nav.find(n=>n.id===section)?.label}</div><h2>{section==='overview'?'Painel de produtividade':section==='activities'?'Atividades operacionais':'Equipe'}</h2></div></div><div className="topbar-right"><span className="today">{dateFmt.format(new Date())}</span><div className="avatar">{display.slice(0,1).toUpperCase()}</div></div></header>
-      <div className="page-content">
-        {error&&<div className="notice error"><AlertCircle size={17}/>Não foi possível carregar as atividades: {error}. Verifique se o SQL foi executado.</div>}
-        {section==='overview'&&<>
-          <div className="welcome-row"><div><div className="eyebrow">ACOMPANHAMENTO OPERACIONAL</div><h1>Olá, {display.split(' ')[0]} <span className="wave">✦</span></h1><p className="muted">Confira os indicadores e o andamento da operação.</p></div><button className="secondary-button" onClick={load} disabled={refreshing}><RefreshCw size={16} className={refreshing?'spin':''}/> Atualizar dados</button></div>
-          <div className="stats-grid"><Stat label="Atividades registradas" value={fmt.format(activities.length)} detail="Últimos 100 registros" icon={Activity}/><Stat label="Atividades concluídas" value={fmt.format(done.length)} detail="Com status concluído" icon={CheckCircle2} tone="green"/><Stat label="Unidades movimentadas" value={fmt.format(units)} detail="Quantidade informada" icon={PackageCheck} tone="purple"/><Stat label="Tempo médio" value={avg?avg+' min':'—'} detail="Por atividade concluída" icon={Clock3} tone="orange"/></div>
-          <div className="content-grid"><section className="panel"><div className="panel-heading"><div><h3>Atividades recentes</h3><p>Últimos lançamentos da operação</p></div><button className="text-button" onClick={()=>setSection('activities')}>Ver todas ↗</button></div>
-            {loading?<div className="empty-state"><RefreshCw className="spin"/>Carregando atividades...</div>:activities.length?<div className="table-wrap"><table><thead><tr><th>Atividade</th><th>Operador</th><th>Quantidade</th><th>Status</th></tr></thead><tbody>{activities.slice(0,6).map(a=><tr key={a.id}><td><strong>{a.activity_type}</strong><small>{new Date(a.started_at).toLocaleString('pt-BR')}</small></td><td>{a.profiles?.full_name||'—'}</td><td>{fmt.format(a.quantity||0)}</td><td><Status value={a.status}/></td></tr>)}</tbody></table></div>:<Empty/>}</section>
-            <section className="panel side-panel"><div className="panel-heading"><div><h3>Resumo da operação</h3><p>Indicadores do período carregado</p></div><BarChart3 size={19}/></div><div className="summary-line"><span>Taxa de conclusão</span><strong>{activities.length?Math.round(done.length/activities.length*100):0}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:(activities.length?done.length/activities.length*100:0)+'%'}}/></div><div className="summary-foot"><span>{done.length} concluídas</span><span>{activities.length-done.length} outras</span></div><div className="side-divider"/><div className="integration-card"><div className="integration-icon"><ShieldCheck size={19}/></div><div><strong>Banco de dados seguro</strong><span>Autenticação e permissões via Supabase</span></div><CheckCircle2 size={17} className="check-green"/></div></section></div>
-        </>}
-        {section==='activities'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>Histórico de atividades</h3><p>Registros disponíveis conforme sua permissão.</p></div><button className="secondary-button" onClick={load} disabled={refreshing}><RefreshCw size={16}/> Atualizar</button></div>{loading?<div className="empty-state">Carregando...</div>:activities.length?<div className="table-wrap"><table><thead><tr><th>Atividade</th><th>Operador</th><th>Início</th><th>Fim</th><th>Quantidade</th><th>Status</th></tr></thead><tbody>{activities.map(a=><tr key={a.id}><td><strong>{a.activity_type}</strong>{a.notes&&<small>{a.notes}</small>}</td><td>{a.profiles?.full_name||'—'}</td><td>{a.started_at?new Date(a.started_at).toLocaleString('pt-BR'):'—'}</td><td>{a.ended_at?new Date(a.ended_at).toLocaleString('pt-BR'):'—'}</td><td>{fmt.format(a.quantity||0)}</td><td><Status value={a.status}/></td></tr>)}</tbody></table></div>:<Empty/>}</section>}
-        {section==='team'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>Gestão de equipe</h3><p>Contas e perfis cadastrados no WMS.</p></div><Users size={20}/></div><div className="notice info"><ShieldCheck size={17}/>Os perfis são controlados com segurança pela tabela profiles. Para promover um usuário a administrador, use o SQL de administração no Supabase.</div><p className="muted">Cadastre os usuários pela tela de acesso. Depois, o administrador poderá atribuir o perfil adequado no banco.</p></section>}
-        <footer className="page-footer"><span>PRODUTIVIDADE WMS</span><span>Gestão operacional • {new Date().getFullYear()}</span></footer>
-      </div>
-    </main>
-  </div>;
+  return <div className="app-shell"><aside className={'sidebar '+(mobile?'mobile-open':'')}><div className="sidebar-brand"><div className="brand-mark small"><Boxes size={20}/></div><div><strong>PRODUTIVIDADE</strong><span>WMS CONTROL</span></div><button className="icon-button close-nav" onClick={()=>setMobile(false)}><X/></button></div><div className="workspace-label">WORKSPACE</div><nav>{nav.map(n=><button key={n.id} className={'nav-link '+(section===n.id?'active':'')} onClick={()=>{setSection(n.id);setMobile(false)}}><n.icon size={18}/>{n.label}</button>)}</nav><div className="sidebar-bottom"><div className="system-status"><i className="live-dot"/> Sistema conectado</div><div className="user-mini"><div className="avatar">{display.slice(0,1).toUpperCase()}</div><div className="user-mini-info"><strong>{display}</strong><span>{admin?'Administrador':'Operador'}</span></div><button className="icon-button" onClick={logout} title="Sair"><LogOut size={17}/></button></div></div></aside>{mobile&&<button className="nav-backdrop" onClick={()=>setMobile(false)} aria-label="Fechar menu"/>}
+  <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="icon-button menu-toggle" onClick={()=>setMobile(true)}><Menu/></button><div><div className="breadcrumb">WMS <span>/</span> {nav.find(n=>n.id===section)?.label}</div><h2>{section==='overview'?'Painel de produtividade':section==='activities'?'Atividades operacionais':section==='reports'?'Relatórios de produtividade':'Gestão de equipe'}</h2></div></div><div className="topbar-right"><span className="today">{dateFmt.format(new Date())}</span><div className="avatar">{display.slice(0,1).toUpperCase()}</div></div></header>
+  <div className="page-content">{error&&<div className="notice error"><AlertCircle size={17}/>Falha ao carregar dados: {error}. Confira o schema SQL e as políticas do Supabase.</div>}
+  {section==='overview'&&<><div className="welcome-row"><div><div className="eyebrow">ACOMPANHAMENTO OPERACIONAL</div><h1>Olá, {display.split(' ')[0]} <span className="wave">✦</span></h1><p className="muted">Confira os indicadores e o andamento da operação.</p></div><button className="secondary-button" onClick={load} disabled={refreshing}><RefreshCw size={16} className={refreshing?'spin':''}/> Atualizar dados</button></div>
+  <div className="stats-grid"><Stat label="Atividades registradas" value={fmt.format(activities.length)} detail="Registros carregados" icon={Activity}/><Stat label="Atividades concluídas" value={fmt.format(done.length)} detail="Com status concluído" icon={CheckCircle2} tone="green"/><Stat label="Unidades movimentadas" value={fmt.format(units)} detail="Quantidade concluída" icon={PackageCheck} tone="purple"/><Stat label="Tempo médio" value={avg?avg+' min':'—'} detail="Por atividade concluída" icon={Clock3} tone="orange"/></div>
+  <div className="content-grid"><section className="panel"><div className="panel-heading"><div><h3>Atividades recentes</h3><p>Últimos lançamentos da operação</p></div><button className="text-button" onClick={()=>setSection('activities')}>Ver todas ↗</button></div>{loading?<div className="empty-state">Carregando...</div>:activities.length?<ActivityTable rows={activities.slice(0,6)} onFinish={finishActivity} onCancel={cancelActivity}/>:<Empty/>}</section>
+  <section className="panel side-panel"><div className="panel-heading"><div><h3>Resumo da operação</h3><p>Indicadores gerais</p></div><BarChart3 size={19}/></div><div className="summary-line"><span>Taxa de conclusão</span><strong>{activities.length?Math.round(done.length/activities.length*100):0}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:(activities.length?done.length/activities.length*100:0)+'%'}}/></div><div className="summary-foot"><span>{done.length} concluídas</span><span>{active.length} em andamento</span></div><div className="side-divider"/><div className="integration-card"><div className="integration-icon"><ShieldCheck size={19}/></div><div><strong>Banco de dados seguro</strong><span>Autenticação e permissões Supabase</span></div><CheckCircle2 size={17} className="check-green"/></div></section></div></>}
+  {section==='activities'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>Controle de atividades</h3><p>Inicie uma operação, registre o volume e finalize quando concluir.</p></div><button className="primary-action" onClick={()=>{setShowForm(!showForm);setFormError('')}}><Plus size={16}/> Nova atividade</button></div>
+  {showForm&&<form className="activity-form" onSubmit={createActivity}><label>Tipo de atividade<select value={form.activity_type} onChange={e=>setForm({...form,activity_type:e.target.value})}><option>Separação</option><option>Conferência</option><option>Recebimento</option><option>Armazenagem</option><option>Abastecimento</option><option>Expedição</option><option>Inventário</option><option>Movimentação</option><option>Outra</option></select></label><label>Observações<input value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Pedido, endereço, doca ou detalhes (opcional)"/></label>{formError&&<div className="notice error">{formError}</div>}<div className="form-actions"><button type="button" className="secondary-button" onClick={()=>setShowForm(false)}>Cancelar</button><button className="primary-action" disabled={saving}><Play size={15}/>{saving?'Iniciando...':'Iniciar atividade'}</button></div></form>}
+  {loading?<div className="empty-state">Carregando...</div>:activities.length?<ActivityTable rows={activities} onFinish={finishActivity} onCancel={cancelActivity}/>:<Empty/>}</section>}
+  {section==='reports'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>Relatório de produtividade</h3><p>Resumo por operador no período selecionado.</p></div><button className="secondary-button" onClick={()=>exportCsv(reportRows,'relatorio-produtividade-wms.csv')}><FileDown size={16}/> Exportar CSV</button></div><div className="report-filters"><label>De<input type="date" value={reportFrom} onChange={e=>setReportFrom(e.target.value)}/></label><label>Até<input type="date" value={reportTo} onChange={e=>setReportTo(e.target.value)}/></label><button className="secondary-button" onClick={()=>{setReportFrom('');setReportTo('')}}>Limpar período</button></div><div className="stats-grid report-stats"><Stat label="Atividades no período" value={fmt.format(reportRows.length)} detail="Todos os status" icon={Activity}/><Stat label="Concluídas" value={fmt.format(reportRows.filter(a=>a.status==='completed').length)} detail="Atividades finalizadas" icon={CheckCircle2} tone="green"/><Stat label="Unidades movimentadas" value={fmt.format(reportRows.filter(a=>a.status==='completed').reduce((s,a)=>s+Number(a.quantity||0),0))} detail="Somente concluídas" icon={PackageCheck} tone="purple"/><Stat label="Tempo médio" value={(()=>{const v=reportRows.filter(a=>a.status==='completed').map(a=>minutes(a.started_at,a.ended_at)).filter(Boolean);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length)+' min':'—'})()} detail="Por atividade" icon={Clock3} tone="orange"/></div>{admin?<div className="table-wrap"><table><thead><tr><th>Operador</th><th>Atividades</th><th>Unidades</th><th>Tempo total</th></tr></thead><tbody>{operatorStats.map(p=><tr key={p.id}><td><strong>{p.full_name||'Sem nome'}</strong><small>{p.role==='admin'?'Administrador':'Operador'}</small></td><td>{p.count}</td><td>{fmt.format(p.units)}</td><td>{Math.floor(p.duration/60)}h {p.duration%60}min</td></tr>)}</tbody></table></div>:<p className="muted">Este relatório mostra seus próprios registros. Administradores podem visualizar a produtividade de toda a equipe.</p>}</section>}
+  {section==='team'&&admin&&<section className="panel full-panel"><div className="panel-heading"><div><h3>Gestão de equipe</h3><p>Contas cadastradas e permissões de acesso.</p></div><Users size={20}/></div>{team.length?<div className="table-wrap"><table><thead><tr><th>Colaborador</th><th>Perfil</th><th>Cadastro</th><th>Ação</th></tr></thead><tbody>{team.map(p=><tr key={p.id}><td><strong>{p.full_name||'Sem nome'}</strong></td><td><Status value={p.role==='admin'?'completed':'in_progress'}/></td><td>{dt(p.created_at)}</td><td><button className="text-button" onClick={()=>changeRole(p)}>{p.role==='admin'?'Tornar operador':'Tornar administrador'}</button></td></tr>)}</tbody></table></div>:<Empty/>}<div className="notice info"><ShieldCheck size={17}/>Somente administradores podem alterar perfis. Proteção aplicada pelo banco de dados.</div></section>}
+  <footer className="page-footer"><span>PRODUTIVIDADE WMS</span><span>Gestão operacional • {new Date().getFullYear()}</span></footer></div></main></div>;
 }
-function Status({value}) {const label=value==='completed'?'Concluída':value==='in_progress'?'Em andamento':'Cancelada';return <span className={'status-pill '+value}>{label}</span>}
-function Empty(){return <div className="empty-state"><Boxes size={26}/><strong>Nenhuma atividade cadastrada</strong><span>Os registros aparecerão aqui quando forem lançados no banco.</span></div>}
-
+function ActivityTable({rows,onFinish,onCancel}){
+  return <div className="table-wrap"><table><thead><tr><th>Atividade</th><th>Operador</th><th>Início</th><th>Duração</th><th>Quantidade</th><th>Status</th><th>Ação</th></tr></thead><tbody>{rows.map(a=><tr key={a.id}><td><strong>{a.activity_type}</strong>{a.notes&&<small>{a.notes}</small>}</td><td>{a.profiles?.full_name||'—'}</td><td>{dt(a.started_at)}</td><td>{a.ended_at?minutes(a.started_at,a.ended_at)+' min':'Em curso'}</td><td>{fmt.format(a.quantity||0)}</td><td><Status value={a.status}/></td><td>{a.status==='in_progress'?<div className="row-actions"><button className="finish-button" onClick={()=>onFinish(a)}><Square size={13}/> Finalizar</button><button className="cancel-button" onClick={()=>onCancel(a)} title="Cancelar"><X size={14}/></button></div>:<span className="muted">—</span>}</td></tr>)}</tbody></table></div>;
+}
 export default function App(){
-  const [session,setSession]=useState(null);
-  const [profile,setProfile]=useState(null);
-  const [checking,setChecking]=useState(true);
-  useEffect(()=>{
-    if(!isSupabaseConfigured){setChecking(false);return}
-    supabase.auth.getSession().then(({data})=>{setSession(data.session);setChecking(false)});
-    const {data:listener}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);if(!next)setProfile(null);setChecking(false)});
-    return ()=>listener.subscription.unsubscribe();
-  },[]);
-  useEffect(()=>{
-    let active=true;
-    async function loadProfile(){
-      if(!session?.user){setProfile(null);return}
-      const {data}=await supabase.from('profiles').select('id,full_name,role').eq('id',session.user.id).maybeSingle();
-      if(active)setProfile(data||{id:session.user.id,full_name:session.user.user_metadata?.full_name,role:'operator'});
-    }
-    loadProfile();return ()=>{active=false};
-  },[session]);
+  const [session,setSession]=useState(null),[profile,setProfile]=useState(null),[checking,setChecking]=useState(true);
+  useEffect(()=>{if(!isSupabaseConfigured){setChecking(false);return}supabase.auth.getSession().then(({data})=>{setSession(data.session);setChecking(false)});const {data:listener}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);if(!next)setProfile(null);setChecking(false)});return()=>listener.subscription.unsubscribe()},[]);
+  useEffect(()=>{let active=true;async function loadProfile(){if(!session?.user){setProfile(null);return}const {data}=await supabase.from('profiles').select('id,full_name,role').eq('id',session.user.id).maybeSingle();if(active)setProfile(data||{id:session.user.id,full_name:session.user.user_metadata?.full_name,role:'operator'})}loadProfile();return()=>{active=false}},[session]);
   if(checking)return <div className="loading-screen"><div className="brand-mark"><Boxes size={24}/></div><span>Carregando ambiente WMS...</span></div>;
   if(!session)return <AuthScreen/>;
   return <Dashboard session={session} profile={profile}/>;
