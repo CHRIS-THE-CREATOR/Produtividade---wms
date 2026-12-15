@@ -82,6 +82,13 @@ grant usage on schema public to authenticated;
 grant select,update on public.profiles to authenticated;
 grant select,insert,update,delete on public.activities to authenticated;
 
+
+-- Administradores podem gerenciar perfis da equipe.
+drop policy if exists "Admins manage profiles" on public.profiles;
+create policy "Admins manage profiles" on public.profiles
+for update to authenticated using (public.is_admin())
+with check (public.is_admin());
+
 -- Depois de criar sua conta, promova o usuário administrador:
 -- update public.profiles set role='admin'
 -- where id=(select id from auth.users where email='SEU_EMAIL@EMPRESA.COM');
