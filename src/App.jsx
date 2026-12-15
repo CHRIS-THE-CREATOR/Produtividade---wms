@@ -23,7 +23,7 @@ function AuthScreen() {
 }
 
 function Stat({label,value,detail,icon:Icon,tone=''}){return <article className="stat-card"><div className={'stat-icon '+tone}><Icon size={19}/></div><div className="stat-label">{label}</div><div className="stat-value">{value}</div><div className="stat-detail">{detail}</div></article>}
-function Status({value}){const label=value==='completed'?'Concluída':value==='in_progress'?'Em andamento':'Cancelada';return <span className={'status-pill '+value}>{label}</span>}
+function Status({value}){const label=value==='admin'?'Administrador':value==='operator'?'Operador':value==='completed'?'Concluída':value==='in_progress'?'Em andamento':'Cancelada';const tone=value==='admin'?'completed':value==='operator'?'in_progress':value;return <span className={'status-pill '+tone}>{label}</span>}
 function Empty(){return <div className="empty-state"><Boxes size={26}/><strong>Nenhuma atividade cadastrada</strong><span>Inicie uma atividade para gerar os primeiros indicadores.</span></div>}
 
 function Dashboard({session,profile}){
